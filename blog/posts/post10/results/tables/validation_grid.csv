@@ -1,0 +1,11 @@
+model,parameters,validation_mae
+Ridge,"{""alpha"": 0.1}",48.53763815531938
+Ridge,"{""alpha"": 1}",48.51931772989392
+Ridge,"{""alpha"": 10}",48.380460519396465
+Ridge,"{""alpha"": 100}",48.104611179292014
+Random forest,"{""max_depth"": 8, ""min_samples_leaf"": 3}",53.79894096105773
+Random forest,"{""max_depth"": 8, ""min_samples_leaf"": 12}",52.176940332933505
+Random forest,"{""max_depth"": 16, ""min_samples_leaf"": 3}",54.28204338651865
+Random forest,"{""max_depth"": 16, ""min_samples_leaf"": 12}",52.244041810664264
+Random forest,"{""max_depth"": null, ""min_samples_leaf"": 3}",54.30257279401317
+Random forest,"{""max_depth"": null, ""min_samples_leaf"": 12}",52.262913851770335

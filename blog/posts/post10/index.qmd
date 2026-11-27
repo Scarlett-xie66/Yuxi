@@ -1,0 +1,145 @@
+---
+title: "Can Machine Learning Predict Tomorrow’s Bike-Sharing Rush?"
+subtitle: "A day-ahead forecasting test in Washington, D.C., puts two models up against a rule any dispatcher could use."
+author: "Scarlett Xie"
+date: "2026-11-26"
+categories: [Applied Machine Learning, Forecasting, Urban Mobility]
+description: "A day-ahead comparison of Ridge, random forest and a recent-average benchmark for hourly Capital Bikeshare rentals."
+image: results/figures/hourly_profile.png
+resources:
+  - results/figures/hourly_profile.png
+  - results/figures/busy_error_distribution.png
+  - results/figures/staffing_alerts.png
+format:
+  html:
+    toc: false
+    page-layout: custom
+    embed-resources: true
+    fig-dpi: 300
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{=html}
+<style>
+/* Scope article styling to Blog 10 so the site's navigation keeps its own layout. */
+#quarto-content { display: block !important; }
+#quarto-document-content { display: block !important; width: 100% !important; max-width: none !important; margin: 0 !important; }
+.blog10-page, .blog10-page * { box-sizing: border-box; }
+.blog10-page { width: 100%; max-width: 828px; margin: 0 auto; padding: 44px 24px 64px; color: #222; }
+.blog10-page header { max-width: 660px; margin: 0 auto 40px; font-family: Arial, sans-serif; }
+.blog10-page h1 { font: 600 36px/1.17 Arial, sans-serif; letter-spacing: -.6px; margin: 0 0 13px; }
+.blog10-page .subtitle { font: 21px/1.45 Arial, sans-serif; color: #595959; margin: 0 0 15px; }
+.blog10-page .tags { font: 11px Arial; color: #626970; letter-spacing: .3px; margin: 0 0 25px; }
+.blog10-page .tags span { display: inline-block; border: 1px solid #a9afb4; border-radius: 3px; padding: 4px 7px; margin: 0 5px 6px 0; }
+.blog10-page .meta { display: flex; gap: 100px; font: 14px Arial; }
+.blog10-page .meta small { display: block; color: #777; font-size: 11px; margin-bottom: 6px; }
+.blog10-page article { font: 17px/1.67 Georgia, serif; max-width: 780px; margin: auto; }
+.blog10-page article > p, .blog10-page article > h2, .blog10-page article > aside, .blog10-page article > section { max-width: 660px; margin-left: auto; margin-right: auto; }
+.blog10-page article > p { margin-bottom: 1.1em; }
+.blog10-page h2 { font: 700 24px/1.3 Georgia, serif; margin-top: 2em; }
+.blog10-page mark { background: #fff0b3; padding: 2px; }
+.blog10-page figure { margin: 32px 0; }
+.blog10-page figcaption { font: 700 16px/1.4 Arial, sans-serif; }
+.blog10-page figure img { display: block; width: 100%; height: auto; }
+.blog10-page .note { font: 12px/1.5 Arial; color: #666; }
+.blog10-page a { color: #246e77; }
+.blog10-page .interactive { font: 14px/1.5 Arial; background: #f6f8f7; border-top: 2px solid #23737a; padding: 16px; margin: 16px 0; }
+.blog10-page input { width: min(300px, 100%); accent-color: #23737a; }
+.blog10-page .footnotes { border-top: 1px solid #ccc; font: 13px/1.6 Arial; color: #555; margin-top: 36px; padding-top: 10px; }
+.blog10-page .repro { border-top: 1px solid #ccc; font: 13px/1.6 Arial; color: #555; margin-top: 30px; padding-top: 12px; }
+.blog10-page sup { font-size: .7em; }
+#title-block-header { display: none; }
+@media(max-width:600px) { .blog10-page { padding: 28px 18px; } .blog10-page h1 { font-size: 30px; } .blog10-page .meta { gap: 45px; } .blog10-page article { font-size: 16px; } }
+
+.blog10-page .table-wrap {overflow-x: auto;}
+.blog10-page table {border-collapse:collapse;width:100%;font:12px/1.35 Arial,sans-serif;}
+.blog10-page :is(th,td) {padding:7px;border-bottom:1px solid #ddd;text-align:right;}
+.blog10-page :is(th,td):first-child {text-align:left;}
+.blog10-page summary {cursor:pointer;color:#246e77;font:13px/1.5 Arial,sans-serif;}
+.blog10-page .timeline {list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0;font:14px/1.5 Arial,sans-serif;}
+.blog10-page .timeline li {background:#f6f8f7;border-top:2px solid #23737a;padding:12px;}
+.blog10-page .timeline strong {display:block;margin-bottom:5px;}
+@media(max-width:540px) { .blog10-page .timeline {grid-template-columns:1fr;} }
+</style>
+
+<div class="blog10-page"><header><h1>Can Machine Learning Predict Tomorrow’s Bike-Sharing Rush?</h1><p class="subtitle">A day-ahead forecasting test in Washington, D.C., puts two models up against a rule any dispatcher could use.</p><div class="tags"><span>APPLIED MACHINE LEARNING</span><span>FORECASTING</span><span>URBAN MOBILITY</span></div><div class="meta"><div><small>AUTHOR</small>Scarlett Xie</div><div><small>DATA</small>Washington, D.C., 2011–2012</div></div></header><article id="story">
+<p>It’s 11 p.m. Imagine you’re planning tomorrow’s bike-share shifts in Washington, D.C. On a workday, the morning commute is a good bet for a rush. On a holiday, that same shift might be quiet until rentals pick up after lunch. You need to decide when to have extra staff on call before the first rider shows up.</p>
+<p>The simplest forecast is to ask what happened at the same hour on similar days. <mark><strong>Can machine learning forecast tomorrow’s hourly rentals more accurately than that recent average?</strong></mark> For a dispatcher, the answer also depends on whether the better forecast helps spot the hours when extra staff might be needed.</p>
+
+<p>There’s a reason to take that simple forecast seriously. Capital Bikeshare recorded 17,379 hours of rentals in 2011 and 2012.<sup><a id="ref1" href="#fn1">1</a></sup> In the 2011 training sample, after using the first 29 days to build a rental history, the system averaged <strong>362 rentals at 8 a.m. on workdays and 82 on weekends and holidays</strong>. Workdays peaked at 5 p.m. with 414 rentals. On weekends and holidays, the peak came four hours earlier, at 305 rentals.</p>
+<figure><figcaption>Figure 1. The workday rush comes in two waves</figcaption>
+<img src="results/figures/hourly_profile.png" alt="Training-period mean hourly rentals peak around 8 a.m. and 5 p.m. on workdays, and around 1 p.m. on weekends and holidays.">
+<p class="note">Source: <a href="https://doi.org/10.24432/C5W894">UCI Bike Sharing dataset</a>, hourly Capital Bikeshare records.</p>
+<details class="note"><summary>Chart notes</summary>The horizontal axis is local time, with 0 marking midnight. Each point averages the observed 2011 training hours at that clock time for its day type. The solid line shows workdays. The dashed line combines weekends and holidays. The contrast at 8 a.m. explains why the benchmark matches both the hour and the type of day.</details></figure>
+
+<p>That shift in the rush is what the recent-average benchmark captures. It averages rentals at the same hour separately for workdays and for weekends and holidays. To forecast the whole day at 11 p.m., it looks back across 28 days, ending two days before the forecast date. By then, every hour in that window is complete, including the late-night hours.<sup><a id="ref2" href="#fn2">2</a></sup></p>
+<p>The question is whether more detail improves on that rule. <strong>Ridge regression</strong> combines calendar information and recent rental counts in a weighted sum, with a penalty that keeps the weights from growing too large. A <strong>random forest</strong> averages forecasts from many decision trees. Its rules can, for example, give a recent spike in rentals different weight on a weekday morning and a weekend afternoon. Both models get the same inputs, all available before tomorrow begins. Tomorrow’s actual weather is excluded.</p>
+<p>To see how those forecasts would hold up over time, I trained both models on 2011 data and used January through June 2012 to choose their settings by mean absolute error (MAE), the average size of a miss. The recent average led Ridge by 0.6 rentals per hour on validation. I then locked the settings, refitted both models through June, and evaluated all three methods over the same <strong>4,376 recorded hours</strong> from July through December. Each forecast still used only rental history available at the time.<sup><a id="ref3" href="#fn3">3</a></sup></p>
+
+<figure><figcaption>Figure 2. How the forecast gets a fair test</figcaption>
+<ol class="timeline">
+<li><strong>Train · 2011</strong>Fit candidates on 8,004 observed hours after the initial lookback.</li>
+<li><strong>Validate · Jan–Jun 2012</strong>Use 4,358 hours to pick settings, then refit through June.</li>
+<li><strong>Test · Jul–Dec 2012</strong>Score all methods on the same 4,376 recorded hours.</li>
+</ol></figure>
+
+<p>The ranking changed in the second half of 2012. Ridge’s average miss was <strong>49.3 rentals per hour, about 1.7 fewer than the recent average</strong>. Ridge also led on root mean squared error, which gives larger misses more weight. The forest trailed both methods on these measures. For a dispatcher, the next question is whether Ridge’s small overall advantage carried over to the busiest hours.</p>
+<figure><figcaption>Table 1. Ridge led on overall test error, while the benchmark missed low by less in busy hours</figcaption>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Model results in rentals per hour">
+<table aria-label="Forecast errors in rentals per hour"><thead><tr><th scope="col">Method</th><th scope="col">Validation<br>MAE</th><th scope="col">Test<br>MAE</th><th scope="col">Test<br>RMSE</th><th scope="col">Busy test<br>MAE</th><th scope="col">Busy test<br>signed error</th></tr></thead>
+<tbody><tr><th scope='row'>Seasonal average</th><td>47.5</td><td>51.0</td><td>85.7</td><td>70.0</td><td>-26.7</td></tr><tr><th scope='row'>Ridge</th><td>48.1</td><td>49.3</td><td>82.1</td><td>69.9</td><td>-37.1</td></tr><tr><th scope='row'>Random forest</th><td>52.2</td><td>52.6</td><td>86.5</td><td>74.5</td><td>-35.6</td></tr></tbody></table></div>
+<p class="note">All errors are in rentals per hour. Negative signed errors indicate underprediction. Source: author’s calculations from <a href="https://doi.org/10.24432/C5W894">UCI Bike Sharing</a>.</p>
+<details class="note"><summary>How to read the scorecard</summary>MAE averages the size of each miss. RMSE squares each miss before averaging and taking a square root. Signed error averages forecast minus actual, so high and low misses can offset. Validation MAE compares settings before the final refit. Test MAE and RMSE cover all test hours. The last two columns cover only hours that reached the fixed cutoff. Busy-hour MAE was 70.0 for the recent average, 69.9 for Ridge and 74.5 for the forest. The signed column shows that all three tended to forecast too few rentals on those hours, even when their absolute errors were similar.</details></figure>
+<p>At the busiest hours, the two methods had almost identical absolute errors. <strong>Ridge’s forecasts leaned more heavily toward underestimation.</strong> I counted an hour as busy when actual rentals reached 357, the 90th percentile in the training data. Across the 1,183 test hours above or at that cutoff, the recent average forecast about 27 too few rentals per hour, on average. Ridge forecast about 37 too few. The box plots show a similar pattern. The median forecast fell short by 34 rentals for the recent average, 41 for Ridge and 37 for the forest.</p>
+
+<figure><figcaption>Figure 3. How far did the forecasts miss on busy hours?</figcaption>
+<img src="results/figures/busy_error_distribution.png" alt="Horizontal box plots show signed forecast errors for all three methods on busy hours, with a dashed zero-error line.">
+<p class="note">Source: author’s calculations from <a href="https://doi.org/10.24432/C5W894">UCI Bike Sharing</a>.</p>
+<details class="note"><summary>How to read the error distribution</summary>Left of zero means too few rentals were forecast. Each box holds the middle half of errors. The line in the box is the median, and the whiskers run from the 10th to the 90th percentile. The chart uses the same 1,183 busy test hours for each model. For example, the middle half of Ridge errors ran from 80 rentals too low to 5 too high. The forest reached about 141 too low at the 10th percentile, the deepest shortfall at that percentile among the three methods.
+<div class="table-wrap" role="region" tabindex="0" aria-label="Busy-hour error percentiles"><table><thead><tr><th scope="col">Method</th><th scope="col">10th</th><th scope="col">25th</th><th scope="col">Median</th><th scope="col">75th</th><th scope="col">90th</th></tr></thead><tbody><tr><th scope='row'>Seasonal average</th><td>-123</td><td>-76</td><td>-34</td><td>+16</td><td>+86</td></tr><tr><th scope='row'>Ridge</th><td>-132</td><td>-80</td><td>-41</td><td>+5</td><td>+60</td></tr><tr><th scope='row'>Random forest</th><td>-141</td><td>-90</td><td>-37</td><td>+12</td><td>+81</td></tr></tbody></table></div></details></figure>
+
+<p>To see what Ridge added to the recent-average rule, I used <strong>grouped feature ablation</strong>. I removed one group of inputs at a time, refit Ridge with its settings fixed, and checked its validation error. Dropping recent rental history <strong>raised MAE from 48.1 to 110.2</strong>. Dropping the separate calendar columns brought it to 47.4. That slight improvement applies to this validation window and this set of inputs. The history already carries some calendar information by comparing the same hour and similar days.<sup><a id="ref4" href="#fn4">4</a></sup></p>
+
+<p>Those results bring us back to the staffing decision. Suppose a dispatcher calls for extra coverage when the forecast reaches 357 rentals. In an exploratory check, the recent average missed 134 busy hours to Ridge’s 153, while flagging 231 quieter hours to Ridge’s 207. The forest missed just 115 busy hours but flagged 257 quieter ones. Compared with the recent average, that’s 19 fewer missed rushes and 26 more extra alerts. The choice depends on how costly a missed rush is compared with an unnecessary call-in.<sup><a id="ref5" href="#fn5">5</a></sup></p>
+<figure><figcaption>Figure 4. The staffing trade-off between missed rushes and extra alerts</figcaption>
+<img src="results/figures/staffing_alerts.png" alt="Random forest has the fewest missed busy hours and the most extra alerts. Ridge has the most missed busy hours and the fewest extra alerts. Exact counts are in the table below.">
+<p class="note">Source: exploratory comparison using <a href="https://doi.org/10.24432/C5W894">UCI Bike Sharing</a> test forecasts and the fixed training cutoff.</p></figure>
+<details class="note"><summary>See the alert counts for all three methods</summary>
+<table aria-label="Exploratory busy-hour alert counts"><thead><tr><th scope="col">Method</th><th scope="col">Busy hours missed</th><th scope="col">Quieter hours flagged</th></tr></thead><tbody><tr><th scope='row'>Seasonal average</th><td>134</td><td>231</td></tr><tr><th scope='row'>Ridge</th><td>153</td><td>207</td></tr><tr><th scope='row'>Random forest</th><td>115</td><td>257</td></tr></tbody></table>
+<p>A miss means actual rentals reached the cutoff but the forecast fell short. An extra alert means the forecast reached the cutoff but actual rentals fell short. Each bar counts hours across the same test period. This staffing illustration was added after the initial test evaluation. The cutoff comes from the training data and was applied unchanged to the already generated forecasts. It was not used to tune or select a model.</p></details>
+
+<h2>Takeaway</h2>
+<p><strong>In the held-out test, Ridge forecast next-day hourly rentals slightly more accurately than the recent average.</strong> It reduced mean absolute error from 51.0 to 49.3 rentals per hour. Random forest had a higher error than the benchmark. For the 11 p.m. staffing decision, <strong>I’d start with the recent average.</strong> It led on validation and, at the same threshold, missed fewer busy hours than Ridge at the cost of more extra alerts. </p>
+<p><strong>Most of Ridge’s improvement came outside the rush.</strong> In the 3,193 test hours below the busy cutoff, Ridge’s average miss was 41.7 rentals, compared with 44.0 for the recent average. Those hours account for nearly three quarters of the test set, so they carry more weight in the overall score. On busy hours, Ridge tended to forecast too low, which can leave a genuinely busy hour below the alert threshold. That helps explain why the best average forecast can be a weaker guide for calling in staff. Station-level decisions would still need station-level data.</p>
+
+<section class="footnotes"><h2>Footnotes</h2>
+<ol>
+<li id="fn1">Hadi Fanaee-T (2013), <a href="https://doi.org/10.24432/C5W894">Bike Sharing</a>, UCI Machine Learning Repository, CC BY 4.0. The hourly file records completed rentals across the Capital Bikeshare system. Hours absent from the file remain missing. <a href="#ref1" aria-label="Return to text for footnote 1">↩</a></li>
+<li id="fn2">The 28-day window covers days 2 through 29 before the forecast date. If it contains no observed match for the target hour and day type, the benchmark averages all observed counts for that hour in the same window. The models also use same-hour counts from 2, 7 and 14 days earlier. <a href="#ref2" aria-label="Return to text for footnote 2">↩</a></li>
+<li id="fn3">Ridge tested penalties of 0.1, 1, 10 and 100 and selected 100. The 100-tree forest tested depths of 8, 16 and unrestricted, and minimum leaf sizes of 3 and 12. Validation MAE selected depth 8 and leaf size 12. Preprocessing was fitted with each model on its fitting sample. <a href="#ref3" aria-label="Return to text for footnote 3">↩</a></li>
+<li id="fn4">Group ablation measures what a fitted workflow gains from having a set of predictors available. The rental-history features already encode some calendar patterns, so the result does not establish how much the calendar matters on its own or what causes people to rent bikes. <a href="#ref4" aria-label="Return to text for footnote 4">↩</a></li>
+<li id="fn5">The 357-rental cutoff comes from the training period. The staffing comparison was added after the original test evaluation and applies that fixed cutoff to the existing forecasts. A flag is an illustration of how a dispatcher might use the forecast. The data contain no staffing costs. <a href="#ref5" aria-label="Return to text for footnote 5">↩</a></li>
+</ol></section>
+
+<section class="repro"><h2>Reproducibility</h2>
+<p>The project includes the article, the original hourly data, the analysis code and the outputs used in the article. The files are organized as follows.</p>
+<pre>index.qmd                         # article, layout and figure references
+_quarto.yml                       # standalone project and pre-render command
+README.md                         # data source and replication steps
+requirements.txt                  # pinned Python dependencies
+code/
+├── analyze.py                    # model tuning, forecasts, metrics and figures
+└── prepare_quarto.py             # runs the analysis before rendering
+data/
+├── raw/hour.csv                  # UCI hourly rental records
+└── processed/model_hours.csv      # time splits and model features
+results/
+├── figures/                      # three 300-dpi PNG charts
+└── tables/                       # validation grid, predictions and metrics</pre>
+<p>Keep these folders together. From this folder, run <code>python -m pip install -r requirements.txt</code>, then <code>quarto render index.qmd</code>. The project hook reruns the analysis from the local CSV and saves the results and figures before Quarto renders. The random forest uses seed 41. The prose and table values in <code>index.qmd</code> report this verified run and should be checked again if the data or model specifications change.</p>
+<p>For website integration, place the article and adjacent resources in <code>blog/posts/post10/</code>. If the website uses its own Quarto project configuration, run <code>python code/prepare_quarto.py</code> from the article folder before rendering it. Data source <a href="https://doi.org/10.24432/C5W894">Fanaee-T (2013), UCI Bike Sharing</a>, CC BY 4.0.</p></section>
+</article></div>
+```

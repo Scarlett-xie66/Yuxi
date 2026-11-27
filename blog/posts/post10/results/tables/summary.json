@@ -1,0 +1,69 @@
+{
+  "winner": "Seasonal average",
+  "explain": "Ridge",
+  "chosen": {
+    "Ridge": {
+      "alpha": 100
+    },
+    "Random forest": {
+      "max_depth": 8,
+      "min_samples_leaf": 12
+    }
+  },
+  "results": [
+    {
+      "model": "Seasonal average",
+      "validation_mae": 47.495624454590974,
+      "mae": 51.02983417835125,
+      "rmse": 85.67310954071483,
+      "busy_bias": -26.69020624132556,
+      "busy_mae": 70.04259587360326,
+      "missed_busy": 134,
+      "extra_alerts": 231
+    },
+    {
+      "model": "Ridge",
+      "validation_mae": 48.104611179292014,
+      "mae": 49.316016736665716,
+      "rmse": 82.09254118769786,
+      "busy_bias": -37.06776232292181,
+      "busy_mae": 69.86745076955754,
+      "missed_busy": 153,
+      "extra_alerts": 207
+    },
+    {
+      "model": "Random forest",
+      "validation_mae": 52.176940332933505,
+      "mae": 52.58994652111674,
+      "rmse": 86.45414137723957,
+      "busy_bias": -35.55727266853862,
+      "busy_mae": 74.47008222363891,
+      "missed_busy": 115,
+      "extra_alerts": 257
+    }
+  ],
+  "sizes": [
+    8004,
+    4358,
+    4376
+  ],
+  "busy_threshold": 357.0,
+  "busy_count": 1183,
+  "ablations": {
+    "Calendar": 47.37534006687729,
+    "Recent rentals": 110.22879581329633
+  },
+  "peaks": {
+    "0": [
+      13,
+      304.5047619047619
+    ],
+    "1": [
+      17,
+      414.17316017316017
+    ]
+  },
+  "workday_8": 361.5584415584416,
+  "nonwork_8": 81.85714285714286,
+  "workday_17": 414.17316017316017
+}
