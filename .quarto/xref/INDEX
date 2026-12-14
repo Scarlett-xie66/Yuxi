@@ -64,5 +64,8 @@
   },
   "blog/posts/post10/index.qmd": {
     "index.html": "30de93bb"
+  },
+  "blog/posts/post11/index.qmd": {
+    "index.html": "23db0fad"
   }
 }

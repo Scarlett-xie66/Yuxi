@@ -1,0 +1,198 @@
+---
+title: "What Happens After a Surprise Rate Hike? A Bayesian SVAR for the U.S. Economy"
+subtitle: "A family puts off buying a car. How long before the factory feels it?"
+author: "Scarlett Xie"
+date: "2026-12-14"
+categories: [Macroeconomics, Bayesian SVAR, Monetary Policy]
+image: results/figures/IP.png
+description: "A look at U.S. industrial production and everyday prices after an unexpected rise in interest rates."
+resources:
+  - results/figures/FF.png
+  - results/figures/IP.png
+  - results/figures/PCE.png
+  - results/figures/trace.png
+filters:
+  - code/estimate.lua
+format:
+  html:
+    toc: false
+    page-layout: custom
+    embed-resources: true
+    fig-dpi: 300
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{=html}
+<style>
+/* Scope article styling to Blog 11 so the site's navigation keeps its own layout. */
+#quarto-content { display: block !important; }
+#quarto-document-content { display: block !important; width: 100% !important; max-width: none !important; margin: 0 !important; }
+.blog11-page, .blog11-page * { box-sizing: border-box; }
+.blog11-page { width: 100%; max-width: 828px; margin: 0 auto; padding: 44px 24px 64px; color: #222; }
+.blog11-page header { max-width: 660px; margin: 0 auto 40px; font-family: Arial, sans-serif; }
+.blog11-page h1 { font: 600 36px/1.17 Arial, sans-serif; letter-spacing: -.6px; margin: 0 0 13px; }
+.blog11-page .subtitle { font: 21px/1.45 Arial, sans-serif; color: #595959; margin: 0 0 15px; }
+.blog11-page .tags { font: 11px Arial; color: #626970; letter-spacing: .3px; margin: 0 0 25px; }
+.blog11-page .tags span { display: inline-block; border: 1px solid #a9afb4; border-radius: 3px; padding: 4px 7px; margin: 0 5px 6px 0; }
+.blog11-page .meta { display: flex; gap: 100px; font: 14px Arial; }
+.blog11-page .meta small { display: block; color: #777; font-size: 11px; margin-bottom: 6px; }
+.blog11-page article { font: 17px/1.67 Georgia, serif; max-width: 780px; margin: auto; }
+.blog11-page article > p, .blog11-page article > h2, .blog11-page article > aside, .blog11-page article > section { max-width: 660px; margin-left: auto; margin-right: auto; }
+.blog11-page article > p { margin-bottom: 1.1em; }
+.blog11-page h2 { font: 700 24px/1.3 Georgia, serif; margin-top: 2em; }
+.blog11-page mark { background: #fff0b3; padding: 2px; }
+.blog11-page figure { margin: 32px 0; }
+.blog11-page figcaption { font: 700 16px/1.4 Arial, sans-serif; }
+.blog11-page figure img { display: block; width: 100%; height: auto; }
+.blog11-page .note { font: 12px/1.5 Arial; color: #666; }
+.blog11-page a { color: #246e77; }
+.blog11-page .interactive { font: 14px/1.5 Arial; background: #f6f8f7; border-top: 2px solid #23737a; padding: 16px; margin: 16px 0; }
+.blog11-page input { width: min(300px, 100%); accent-color: #23737a; }
+.blog11-page .footnotes { border-top: 1px solid #ccc; font: 13px/1.6 Arial; color: #555; margin-top: 36px; padding-top: 10px; }
+.blog11-page .repro { border-top: 1px solid #ccc; font: 13px/1.6 Arial; color: #555; margin-top: 30px; padding-top: 12px; }
+.blog11-page sup { font-size: .7em; }
+#title-block-header { display: none; }
+@media(max-width:600px) { .blog11-page { padding: 28px 18px; } .blog11-page h1 { font-size: 30px; } .blog11-page .meta { gap: 45px; } .blog11-page article { font-size: 16px; } }
+
+.blog11-page .table-wrap {overflow-x: auto;}
+.blog11-page table {border-collapse:collapse;width:100%;font:12px/1.35 Arial,sans-serif;}
+.blog11-page :is(th,td) {padding:7px;border-bottom:1px solid #ddd;text-align:right;}
+.blog11-page :is(th,td):first-child {text-align:left;}
+.blog11-page summary {cursor:pointer;color:#246e77;font:13px/1.5 Arial,sans-serif;}
+.blog11-page .timeline {list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0;font:14px/1.5 Arial,sans-serif;}
+.blog11-page .timeline li {background:#f6f8f7;border-top:2px solid #23737a;padding:12px;}
+.blog11-page .timeline strong {display:block;margin-bottom:5px;}
+@media(max-width:540px) { .blog11-page .timeline {grid-template-columns:1fr;} }
+
+#blog11 .order{display:flex;align-items:center;justify-content:space-between;gap:4px;text-align:center;font:700 clamp(12px,2.5vw,16px)/1.35 Arial}#blog11 .order span{flex:1;background:#e4eff6;padding:17px 3px}#blog11 .order span:last-child{background:#153e61;color:white}#blog11 .key{font:bold 14px/1.6 Arial;color:#12487a}#blog11 .key i{font-style:normal;padding:4px 8px}
+.blog11-page .repro pre{font:12px/1.65 monospace;overflow:auto;background:#f6f8f7;padding:14px}
+.blog11-page .repro code{font-size:12px;overflow-wrap:anywhere}
+.blog11-page .footnotes li{margin-bottom:9px}
+.blog11-page .interactive input{display:block;width:100%;margin:12px 0}
+.blog11-page output{float:right}
+.blog11-page .order span{overflow-wrap:anywhere}
+.blog11-page .panel{font:700 15px Arial;margin:24px 0 8px}
+.blog11-page figure .read{max-width:660px;margin:15px auto 25px}
+.blog11-page figure .key{margin:16px 0}
+.blog11-page #meaning{border-left:3px solid #23737a;padding-left:10px}
+.blog11-page :is(li,sup){scroll-margin-top:100px}
+@media(max-width:500px){.blog11-page :is(th,td){padding:5px 1px}.blog11-page .interactive{padding:10px}}
+</style>
+
+<div class="blog11-page" id="blog11"><header><h1>What Happens After a Surprise Rate Hike? A Bayesian SVAR for the U.S. Economy</h1>
+<p class="subtitle">A family puts off buying a car. How long before the factory feels it?</p>
+<div class="tags"><span>MACROECONOMICS</span><span>BAYESIAN SVAR</span><span>MONETARY POLICY</span></div>
+<div class="meta"><div><small>AUTHOR</small>Scarlett Xie</div><div><small>DATA</small>United States, 1984–2007</div></div></header><article id="story">
+
+<p>Your car still runs, but the repair bills are piling up. You’ve picked out a replacement and worked out what you can afford each month. Then the dealer calls. The loan rate has gone up, and the monthly payment is just outside your budget. You decide to keep the old car through winter.</p>
+<p>One delayed purchase won’t change a factory’s schedule. But if enough families wait, cars sit on the lot longer. Dealers order fewer replacements. Eventually, the factory may drop a Saturday shift.</p>
+<p>That’s one way higher interest rates can slow an economy. <mark><strong>How long does it take for that slowdown to show up? And if people are buying less, do prices come down too?</strong></mark></p>
+<p>The Federal Reserve, America’s central bank, can raise short-term interest rates to help cool spending when prices are climbing too quickly. It doesn’t set your car loan rate directly. But when banks face higher borrowing costs, they may charge you more, too.</p>
+<p>Now imagine a different reason for a quiet showroom. Last summer, a rush of buyers snapped up nearly every car on the lot. With so many families already driving new cars, sales might have slowed on their own. The same spending boom might have prompted the Fed to raise rates.</p>
+<p>The showroom looks the same in both stories. To find out how much the rate hike mattered, we need to separate what the Fed did in response to the boom from what caught the economy by surprise.</p>
+<p>I looked at the U.S. economy month by month from 1984 through 2007. I tracked what American industry produced, how prices changed for the goods and services households buy, and the interest rate banks pay to borrow from one another overnight.<sup id="ref1"><a href="#fn1">1</a></sup></p>
+<p>I used the previous six months of all three measures to predict the next month. Economists call this a <em>vector autoregression</em> (VAR).</p>
+<p>Suppose the model expects rates to stay at 4%, but they reach 4.25%. That quarter-point miss is a <strong>forecast error</strong>. If factories were also unexpectedly busy and prices rose quickly, the Fed may have been responding to that news. The basic VAR can tell us which surprises arrived together. It can’t tell us which caused which.</p>
+<p>Figure 1 shows the rule I use to decide which news the Fed could have reacted to that month.</p>
+<figure><figcaption>Figure 1. What can change within a single month?</figcaption>
+<div class="order"><span>Industrial<br>production growth</span>→<span>Consumer<br>price inflation</span>→<span>Federal<br>funds rate</span></div>
+<p class="note">Read from left to right. Production news can affect both inflation and rates this month. Inflation news can also affect rates. A rate surprise can affect production and prices starting next month.</p>
+<p class="note">Source · Timing assumptions used in this study.</p>
+</figure>
+<p>Notice the missing arrow back from rates to production. A factory may already have scheduled its shifts and a dealer may have printed this month’s offers. I let the Fed respond to current conditions but assume that production and prices can respond to a rate surprise only from the next month onward. Some reports arrive late, so the rule only approximates what the Fed knows.</p>
+<p>That timing rule turns the basic VAR into a <em>structural VAR</em> (SVAR). I remove the part of the rate forecast error associated with unexpected growth and inflation. I treat the remainder as a policy shock. <strong>The rule fixes both production and price responses at zero in the first month.</strong> How long any delay lasts beyond that first month is something the data can tell us.<sup id="ref2"><a href="#fn2">2</a></sup></p>
+<p>Imagine replaying the same month twice. In one version, the overnight rate rises unexpectedly by a quarter of a percentage point, or 25 basis points. In the other, there’s no surprise. Both versions start with the same history.</p>
+<p>The historical record fits more than one explanation. My <strong>Bayesian</strong> approach starts with the idea that recent months usually matter more than distant ones. I update that starting point with the evidence, then repeat the comparison across thousands of plausible models.<sup id="ref3"><a href="#fn3">3</a></sup></p>
+<p>The gap between the two paths over time is the <strong>impulse response</strong>. If a factory would have made 1,000 cars and makes 999 instead, it’s one car behind. It could still be making more cars than last year.</p>
+<p>Figure 2 puts all three responses on the same clock. Read down the page to see whether borrowing conditions, production and prices move together or at different speeds.</p>
+<figure><figcaption>Figure 2. Three years after a quarter-point surprise</figcaption>
+<p class="note">The horizontal axis counts months. Rate gaps use basis points (bp). Production and price gaps are percentages. The dashed line means the two paths agree. The blue line is the middle estimate, or median. The shaded bands contain the central 68% and 90% of estimates at each month. Wider bands mean less precision.</p>
+<div class="key">━ Median　<i style="background:#91bddb">68% interval</i>　<i style="background:#deebf4">90% interval</i></div>
+<p class="panel"><strong>A · How long does the higher rate last?</strong></p>
+<img src="results/figures/FF.png" alt="The median funds rate gap gradually narrows.">
+<p class="read">Only the first increase is fixed. A year later, the overnight rate is still BVALrate12END basis points above the no-surprise path at the median. By year three, about ten of the original 25 basis points remain. Financing conditions can stay tighter long after the initial decision. How quickly does industry respond?</p>
+<p class="panel"><strong>B · When do factories feel it?</strong></p>
+<img src="results/figures/IP.png" alt="Production drifts down while the outer interval spans zero.">
+<p class="read">The middle line barely moves for three months, then drifts downward. The gap grows from BVALoutput12END% after one year to BVALoutput36END% after three, even as the rate gap narrows. Dealers may need time to sell existing inventory before they cut orders. The pale band still reaches above zero, so a small gain remains plausible. Would slower production come with lower prices?</p>
+<p class="panel"><strong>C · Does the same shopping basket cost less?</strong></p>
+<img src="results/figures/PCE.png" alt="The price level gradually rises above baseline.">
+<p class="read">The line goes the other way. By month BVALonsetEND, even the bottom of the 90% band is above zero. At three years, the median gap in the personal consumption expenditures (PCE) price index amounts to about eight cents per hundred dollars of spending. That’s the total price difference at that point, not eight cents added every month.</p>
+<p class="note">Source · Author’s estimates using Federal Reserve Board and Bureau of Economic Analysis data via FRED, 1984–2007.</p>
+</figure>
+<p><strong>Try the comparison yourself.</strong> Move from month 12 to month 36. The table reads all three charts at once. Then switch from 68% to 90% at month 36. Does the conclusion about industry change when you allow for more uncertainty?</p>
+<figure><figcaption>Table 1. How the estimated gaps and their uncertainty change by month</figcaption>
+<div id="reader" class="interactive">
+<label for="month">Months since the shock</label> <output id="at">36</output>
+<input id="month" type="range" min="0" max="36" step="1" value="36">
+<label for="width">Range to show</label> <select id="width"><option>90%</option><option>68%</option></select>
+<table><thead><tr><th>Response</th><th>Median</th><th>Interval</th></tr></thead><tbody id="values"></tbody></table>
+<p id="meaning" aria-live="polite"></p><small>Move the slider to read a different month. The table updates from the same estimates shown above.</small>
+</div>
+<script>
+(()=>{
+const rows=BVALrowsEND, el=id=>document.getElementById(id), slider=el('month'), width=el('width')
+function show(){
+ const h=+slider.value, j=width.selectedIndex
+ el('at').textContent=h
+ el('values').innerHTML=rows[h].map((r,i)=>{
+ const f=x=>Number(x.toFixed(i?3:2)).toFixed(i?3:2).replace('-','−')
+ return '<tr><td>'+['Rate (bp)','Industry (%)','Prices (%)'][i]+'</td><td>'+f(r[2])+'</td><td>['+f(r[j])+', '+f(r[4-j])+']</td></tr>'
+ }).join('')
+ const describe=(i)=>{
+  const x=rows[h][i]
+  return x[j]>0?'above':x[4-j]<0?'below':'on both sides of'
+ }
+ el('meaning').textContent=h===0?'The rate increase is fixed. The two zeros come from Figure 1.':'Month '+h+' · The '+width.value+' range for production lies '+describe(1)+' the no-surprise path. The price range lies '+describe(2)+' it.'
+}
+slider.oninput=width.onchange=show
+show()
+})()
+</script>
+<p class="note">Source · Same posterior draws as Figure 2. The selector changes the displayed interval, while the estimates stay fixed.</p></figure>
+<p>At three years, the narrower range puts production entirely below the comparison path. The wider one includes zero. <strong>Roughly nine in ten estimates suggest a slowdown.</strong> The price range stays positive either way. That makes the rise in prices the harder finding to explain.<sup id="ref4"><a href="#fn4">4</a></sup></p>
+<p>Imagine a tire maker learns that rubber is getting more expensive. It may take months for those costs to reach the price of a new car. The Fed might see the warning signs early and raise rates before customers notice anything at the dealership.</p>
+<p>My model doesn’t track rubber costs or everything else the Fed might know. It could mistake a response to coming inflation for an independent rate hike. Economists call the pattern a <em>price puzzle</em>. This is one possible explanation.</p>
+<p>Could the price puzzle be a fluke of the calculation? I used <strong>Markov chain Monte Carlo (MCMC)</strong> to sample plausible versions of the model. I ran the sampler four times from different starting points. Figure 3 shows how each run estimated the gaps at the end of year three.</p>
+<figure><figcaption>Figure 3. Do four separate runs tell a similar story?</figcaption>
+<img src="results/figures/trace.png" alt="Four overlapping traces for the three-year production and price estimates.">
+<p class="note">Each color follows one run. Moving right means taking another draw, not waiting another month. The colors overlap instead of settling into separate groups.</p>
+<p class="note">Source · First 250 retained draws per chain from four Gibbs chains.</p>
+</figure>
+<p>The four colors overlap in both panels. If one color had stayed consistently higher, I’d worry that the starting point was driving the result. The rapid jumps show variation across simulations. Each point still refers to the same month, three years after the hike. The numerical checks also show close agreement across runs.<sup id="ref5"><a href="#fn5">5</a></sup></p>
+<p>The runs agree, but they all use the same timing rule. <strong>What if factories can react right away?</strong> I put rates first in Figure 1’s ordering, which also prevents the rate from reacting to other shocks that month. The estimated three-year production shortfall shrank to about a tenth of a percent. Prices still rose relative to the comparison path. The timing rule matters for the size of the slowdown, and changing it alone doesn’t resolve the price puzzle.<sup id="ref6"><a href="#fn6">6</a></sup></p>
+<h2>Takeaway</h2>
+<p>Using monthly U.S. data from 1984 through 2007, I compared two paths for industry and prices over three years. Both began with the same economic conditions. Only one included an unexpected quarter-point increase in the federal funds rate.</p>
+<p><strong>The interest rate gap narrowed while the production shortfall grew.</strong> Industrial output barely moved at first. After three years, the middle estimate put it BVALgapEND% below the no-surprise path. A small gain remains possible. For someone watching factory orders, the timing matters. A busy assembly line just after a hike tells us little about the orders dealers will place next season.</p>
+<p><strong>The evidence for cheaper purchases never materialized.</strong> The median price level ended up BVALpriceEND% higher after three years. Before judging the Fed by what shoppers paid, we need to ask what price increases it already saw coming. Adding the inflation forecasts policymakers had at the time would help separate an early response to rising costs from the effect of the hike itself.</p>
+<section class="footnotes"><h2>Footnotes</h2><ol>
+<li id="fn1">FRED · <a href="https://fred.stlouisfed.org/series/INDPRO">INDPRO</a>, <a href="https://fred.stlouisfed.org/series/PCEPI">PCEPI</a> and <a href="https://fred.stlouisfed.org/series/FEDFUNDS">FEDFUNDS</a>. INDPRO covers manufacturing, mining and utilities. The personal consumption expenditures (PCE) index measures consumer prices. FEDFUNDS is the monthly average effective overnight rate, which can differ from the announced target. December 1983 supplies the first growth calculation. The two indexes are seasonally adjusted. Monthly growth equals 100 times the change in log levels. I used monthly industrial growth, PCE inflation and the effective funds rate in levels. Using the first six months as history leaves 282 months for estimation.  <a href="#ref1" aria-label="Return to text for footnote 1">↩</a></li>
+<li id="fn2">The lower-triangular Cholesky factor assigns shared variation to earlier innovations. The resulting shock is relative to this information set. It can differ from a financial market surprise measured around an announcement. <a href="#ref2" aria-label="Return to text for footnote 2">↩</a></li>
+<li id="fn3">The historical record can support several versions of the model. A <strong>Bayesian prior</strong> gives less weight to large effects from distant months and allows interest rates to change gradually. The <strong>likelihood</strong> measures how well each version explains the data. Combining the two gives the <strong>posterior</strong>, which tells us how much weight to give each version after seeing the evidence. To follow that uncertainty through three years of monthly changes, I used <strong>Markov chain Monte Carlo (MCMC)</strong>. A Gibbs sampler alternates between updating how past months influence the next month and how forecast errors vary together. Each update uses the latest estimate of the other part. Each completed draw gives a new pair of paths. <a href="#ref3" aria-label="Return to text for footnote 3">↩</a></li>
+<li id="fn4">At month 36, BVALdownEND% of production responses were negative. The central 90% credible interval removes 5% of draws at each end. Since BVALupEND% were positive, some positive values remain. The interval runs from BVALoutputLowEND% to +BVALoutputHighEND%. This is why the wider range in Table 1 still admits a small gain. The corresponding price interval runs from +BVALpriceLowEND% to +BVALpriceHighEND%. Within each draw I added up the monthly log growth and inflation responses, then converted them into percentage gaps in levels. The plotted median and 68% and 90% credible intervals are pointwise. <a href="#ref4" aria-label="Return to text for footnote 4">↩</a></li>
+<li id="fn5">The rank-normalized split R̂ compares variation within and across runs. Its largest value was BVALrhatEND, close to the target of one. Effective sample size accounts for dependence between draws. The minimum was BVALbulkEND for the center and BVALtailEND for the tails. These checks support the numerical estimates. They can’t verify the timing rule. <a href="https://arxiv.org/abs/1903.08008">Vehtari et al. (2021)</a> explain rank and tail diagnostics. For month 36, production and price bulk ESS were BVALipESSEND and BVALpriceESSEND. Diagnostics include 57 coefficients, six covariance entries and 108 responses. <a href="#ref5" aria-label="Return to text for footnote 5">↩</a></li>
+<li id="fn6">Using three months of history instead of six gives a three-year production gap of BVALshortEND%, almost identical to the main estimate. Putting the rate first lets factories and prices react immediately. The production gap then shrinks to BVALfirstOutputEND%, while the price gap remains positive at BVALfirstPriceEND%. <a href="#ref6" aria-label="Return to text for footnote 6">↩</a></li>
+</ol></section>
+
+<section class="repro"><h2>Reproducibility</h2>
+<p>The project includes the article, the monthly U.S. data, the Bayesian SVAR code and the estimates behind the charts and interactive table. The files are organized as follows.</p>
+<pre>index.qmd                         # article, layout and interactive table
+README.md                         # data sources, model settings and replication
+requirements.txt                  # pinned Python dependencies
+code/
+├── estimate.lua                   # runs the analysis and inserts the results
+├── model.py                       # Gibbs sampling, diagnostics and impulse responses
+└── display.py                     # charts and values used in the article
+data/
+├── raw/fred.csv                   # monthly indexes and federal funds rate
+└── processed/monthly.csv          # production growth, inflation and interest rate
+results/
+├── figures/                       # three response panels and a trace plot, 300 dpi
+└── tables/                        # estimates, diagnostics and interactive values</pre>
+<p>Keep these files together. From the article folder, run <code>python -m pip install -r requirements.txt</code>, then <code>quarto render index.qmd</code>. I used Python 3.12 and Quarto 1.11.9. The Lua filter runs both Python scripts on the local CSV, saves the results and updates the figures, table and numerical references in the article. The four chains use seeds 202611–202614. Each retains 10,000 draws after discarding the first 2,000. The full set of simulated paths is regenerated locally. Excluding the BVALstableEND% of draws that failed the stability check barely changed the three-year medians for production and prices.</p>
+<p>For website integration, place the folder under <code>blog/posts/post11/</code> and run <code>quarto render</code> from the website root with the same Python environment active. For a preview using the saved estimates, set <code>BLOG11_SNAPSHOT=1</code>. Unset it to rerun the model. Review the interpretation if you change the data or assumptions.</p>
+<p>Data source · Federal Reserve Board and Bureau of Economic Analysis via FRED. The local snapshot contains <a href="https://fred.stlouisfed.org/series/INDPRO">INDPRO</a>, <a href="https://fred.stlouisfed.org/series/PCEPI">PCEPI</a> and <a href="https://fred.stlouisfed.org/series/FEDFUNDS">FEDFUNDS</a>. December 1983 supplies the starting values for January 1984 growth rates. The sample ends in December 2007.</p></section>
+</article></div>
+```
